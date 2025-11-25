@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Редактирование учетной записи</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f5f5;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+      }
+
+      /* Заголовок */
+      .page-header {
+        margin-bottom: 30px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 20px;
+      }
+
+      .header-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 10px;
+      }
+
+      .header-icon {
+        font-size: 32px;
+      }
+
+      h1 {
+        color: #333;
+        font-size: 28px;
+        margin: 0;
+      }
+
+      .header-subtitle {
+        color: #6c757d;
+        font-size: 14px;
+        margin-top: 5px;
+      }
+
+      /* Навigation */
+      .breadcrumb {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+        color: #6c757d;
+        margin-top: 15px;
+      }
+
+      .breadcrumb a {
+        color: #007bff;
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+
+      .breadcrumb a:hover {
+        color: #0056b3;
+        text-decoration: underline;
+      }
+
+      /* Уведомления */
+      .notification {
+        padding: 14px 16px;
+        border-radius: 6px;
+        margin-bottom: 25px;
+        display: none;
+        animation: slideDown 0.3s ease;
+        font-size: 14px;
+        border-left: 4px solid;
+      }
+
+      @keyframes slideDown {
+        from {
+          transform: translateY(-10px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .notification.show {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .notification.success {
+        background-color: #d4edda;
+        color: #155724;
+        border-left-color: #28a745;
+      }
+
+      .notification.error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border-left-color: #dc3545;
+      }
+
+      .notification.info {
+        background-color: #d1ecf1;
+        color: #0c5460;
+        border-left-color: #17a2b8;
+      }
+
+      /* Форма */
+      .form-section {
+        margin-bottom: 40px;
+      }
+
+      .form-section-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-bottom: 25px;
+      }
+
+      .form-row.full {
+        grid-template-columns: 1fr;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .required {
+        color: #dc3545;
+        margin-left: 4px;
+      }
+
+      /* Input fields */
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      select {
+        padding: 11px 14px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background-color: white;
+      }
+
+      input[type="text"]:focus,
+      input[type="email"]:focus,
+      input[type="tel"]:focus,
+      select:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.1);
+      }
+
+      input.error,
+      select.error {
+        border-color: #dc3545;
+        background-color: #fff5f5;
+      }
+
+      input.error:focus,
+      select.error:focus {
+        box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.1);
+      }
+
+      input.success,
+      select.success {
+        border-color: #28a745;
+        background-color: #f5fff5;
+      }
+
+      input.success:focus,
+      select.success:focus {
+        box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.1);
+      }
+
+      /* Placeholder */
+      input::placeholder {
+        color: #aaa;
+      }
+
+      /* Ошибка поля */
+      .field-error {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 6px;
+        display: none;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .field-error.show {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .field-hint {
+        color: #6c757d;
+        font-size: 12px;
+        margin-top: 4px;
+      }
+
+      /* Счетчик символов */
+      .char-counter {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 4px;
+      }
+
+      /* Кнопки */
+      .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 2px solid #f0f0f0;
+        justify-content: flex-end;
+      }
+
+      button {
+        padding: 11px 24px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .btn-primary {
+        background-color: #007bff;
+        color: white;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background-color: #0056b3;
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .btn-primary:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background-color: #545b62;
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      /* Loader */
+      .loader {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top: 2px solid white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-right: 8px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Модальное окно подтверждения */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+      }
+
+      .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background-color: white;
+        padding: 30px;
+        border-radius: 8px;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        animation: slideUp 0.3s ease;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-header {
+        margin-bottom: 20px;
+      }
+
+      .modal-header h2 {
+        color: #333;
+        font-size: 20px;
+        margin: 0;
+      }
+
+      .modal-body {
+        margin-bottom: 25px;
+        color: #6c757d;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .modal-footer {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+      }
+
+      .btn-cancel {
+        background-color: #6c757d;
+        color: white;
+      }
+
+      .btn-cancel:hover {
+        background-color: #545b62;
+      }
+
+      .btn-confirm {
+        background-color: #dc3545;
+        color: white;
+      }
+
+      .btn-confirm:hover {
+        background-color: #c82333;
+      }
+
+      /* Адаптивность */
+      @media (max-width: 768px) {
+        .container {
+          padding: 20px;
+        }
+
+        h1 {
+          font-size: 22px;
+        }
+
+        .form-row {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+
+        .form-actions {
+          flex-direction: column-reverse;
+        }
+
+        button {
+          width: 100%;
+        }
+
+        .breadcrumb {
+          flex-wrap: wrap;
+        }
+      }
+
+      /* Успешная отправка */
+      .form-success {
+        animation: success 0.6s ease;
+      }
+
+      @keyframes success {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.02);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      /* Валидация в реальном времени */
+      .field-status {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 18px;
+      }
+
+      .form-group-wrapper {
+        position: relative;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Заголовок -->
+      <div class="page-header">
+        <div class="header-content">
+          <span class="header-icon">👤</span>
+          <div>
+            <h1 id="pageTitle">Создание новой учетной записи</h1>
+            <p class="header-subtitle" id="pageSubtitle">
+              Заполните все обязательные поля для создания пользователя
+            </p>
+          </div>
+        </div>
+        <div class="breadcrumb">
+          <a href="/users">Пользователи</a>
+          <span>/</span>
+          <span id="breadcrumbAction">Создание</span>
+        </div>
+      </div>
+
+      <!-- Уведомления -->
+      <div id="notification" class="notification"></div>
+
+      <!-- Форма -->
+      <form id="userForm" onsubmit="handleFormSubmit(event)">
+        <!-- Личная информация -->
+        <div class="form-section">
+          <div class="form-section-title">Личная информация</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="lastName">
+                Фамилия
+                <span class="required">*</span>
+              </label>
+              <div class="form-group-wrapper">
+                <input
+                  type="text"
+                  id="lastName"
+                  name="lastName"
+                  placeholder="Иванов"
+                  autocomplete="off"
+                  onblur="validateField('lastName')"
+                  oninput="validateFieldRealTime('lastName')"
+                />
+              </div>
+              <div class="field-error" id="lastNameError"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="firstName">
+                Имя
+                <span class="required">*</span>
+              </label>
+              <div class="form-group-wrapper">
+                <input
+                  type="text"
+                  id="firstName"
+                  name="firstName"
+                  placeholder="Иван"
+                  autocomplete="off"
+                  onblur="validateField('firstName')"
+                  oninput="validateFieldRealTime('firstName')"
+                />
+              </div>
+              <div class="field-error" id="firstNameError"></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="patronymic">
+                Отчество
+                <span class="required">*</span>
+              </label>
+              <div class="form-group-wrapper">
+                <input
+                  type="text"
+                  id="patronymic"
+                  name="patronymic"
+                  placeholder="Иванович"
+                  autocomplete="off"
+                  onblur="validateField('patronymic')"
+                  oninput="validateFieldRealTime('patronymic')"
+                />
+              </div>
+              <div class="field-error" id="patronymicError"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Контактная информация -->
+        <div class="form-section">
+          <div class="form-section-title">Контактная информация</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">
+                Email
+                <span class="required">*</span>
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="user@example.com"
+                autocomplete="off"
+                onblur="validateField('email')"
+                oninput="validateFieldRealTime('email')"
+              />
+              <div class="field-error" id="emailError"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="phone">
+                Телефон
+                <span class="required">*</span>
+              </label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                placeholder="+375 (XX) XXX-XX-XX"
+                autocomplete="off"
+                onblur="validateField('phone')"
+                oninput="formatPhoneNumber(event)"
+              />
+              <div class="field-error" id="phoneError"></div>
+              <div class="field-hint">Формат: +375 (XX) XXX-XX-XX</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Настройки доступа -->
+        <div class="form-section">
+          <div class="form-section-title">Настройки доступа</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="role">
+                Роль
+                <span class="required">*</span>
+              </label>
+              <select id="role" name="role" onchange="validateField('role')">
+                <option value="">Выберите роль</option>
+                <option value="Пользователь">Пользователь</option>
+                <option value="Рабочий">Рабочий</option>
+                <option value="Администратор">Администратор</option>
+                <option value="Гость">Гость</option>
+              </select>
+              <div class="field-error" id="roleError"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="handleCancel()">
+            Отмена
+          </button>
+          <button type="submit" class="btn-primary" id="submitBtn">
+            Создать
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Модальное окно подтверждения отмены -->
+    <div id="confirmModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>⚠️ Подтверждение отмены</h2>
+        </div>
+        <div class="modal-body">
+          Все несохраненные данные будут потеряны. Вы действительно хотите
+          продолжить?
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn-cancel"
+            onclick="closeConfirmModal()"
+          >
+            Нет, вернуться
+          </button>
+          <button type="button" class="btn-confirm" onclick="confirmCancel()">
+            Да, отменить
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Существующие пользователи (для проверки уникальности email)
+      const existingUsers = [
+        {
+          id: 1,
+          firstName: "Иван",
+          lastName: "Иванов",
+          patronymic: "Иванович",
+          email: "ivan@example.com",
+          phone: "+375 (29) 123-45-67",
+          role: "Администратор",
+        },
+        {
+          id: 2,
+          firstName: "Петр",
+          lastName: "Петров",
+          patronymic: "Петрович",
+          email: "petr@example.com",
+          phone: "+375 (29) 234-56-78",
+          role: "Менеджер",
+        },
+      ];
+
+      let isEditMode = false;
+      let currentUserId = null;
+      let originalEmail = null;
+
+      // Инициализация
+      document.addEventListener("DOMContentLoaded", function () {
+        initializeForm();
+        checkEditMode();
+      });
+
+      // Проверка режима редактирования
+      function checkEditMode() {
+        const params = new URLSearchParams(window.location.search);
+        const userId = params.get("id");
+
+        if (userId) {
+          isEditMode = true;
+          currentUserId = userId;
+          loadUserData(userId);
+        }
+      }
+
+      // Загрузка данных пользователя
+      function loadUserData(userId) {
+        const user = existingUsers.find((u) => u.id == userId);
+
+        if (user) {
+          document.getElementById("firstName").value = user.firstName;
+          document.getElementById("lastName").value = user.lastName;
+          document.getElementById("patronymic").value = user.patronymic;
+          document.getElementById("email").value = user.email;
+          document.getElementById("phone").value = user.phone;
+          document.getElementById("role").value = user.role;
+
+          originalEmail = user.email;
+
+          // Обновление заголовка
+          document.getElementById("pageTitle").textContent =
+            "Редактирование учетной записи";
+          document.getElementById(
+            "pageSubtitle"
+          ).textContent = `Редактирование пользователя: ${user.firstName} ${user.lastName}`;
+          document.getElementById("breadcrumbAction").textContent =
+            "Редактирование";
+          document.getElementById("submitBtn").textContent = "Сохранить";
+        }
+      }
+
+      // Инициализация формы
+      function initializeForm() {
+        const form = document.getElementById("userForm");
+        form.addEventListener("change", function () {
+          // Отслеживание изменений
+        });
+      }
+
+      // Валидация в реальном времени
+      function validateFieldRealTime(fieldName) {
+        const field = document.getElementById(fieldName);
+        const value = field.value.trim();
+
+        // Очистка класса ошибки при вводе
+        if (value.length > 0) {
+          field.classList.remove("error");
+          document.getElementById(`${fieldName}Error`).classList.remove("show");
+        }
+      }
+
+      // Основная валидация
+      function validateField(fieldName) {
+        const field = document.getElementById(fieldName);
+        const value = field.value.trim();
+        const errorElement = document.getElementById(`${fieldName}Error`);
+
+        let error = null;
+
+        switch (fieldName) {
+          case "lastName":
+            error = validateName(value, "Фамилия");
+            break;
+          case "firstName":
+            error = validateName(value, "Имя");
+            break;
+          case "patronymic":
+            error = validateName(value, "Отчество");
+            break;
+          case "email":
+            error = validateEmail(value);
+            break;
+          case "phone":
+            error = validatePhone(value);
+            break;
+          case "role":
+            error = validateRole(value);
+            break;
+        }
+
+        if (error) {
+          showFieldError(fieldName, error);
+          return false;
+        } else {
+          clearFieldError(fieldName);
+          return true;
+        }
+      }
+
+      // Валидация имени/фамилии/отчества
+      function validateName(value, fieldLabel) {
+        if (value === "") {
+          return `${fieldLabel} не может быть пустым`;
+        }
+
+        if (value.length < 2) {
+          return `${fieldLabel} должно содержать минимум 2 символа`;
+        }
+
+        if (value.length > 50) {
+          return `${fieldLabel} должно содержать максимум 50 символов`;
+        }
+
+        // Проверка только на буквы (включая кириллицу)
+        const nameRegex = /^[а-яё\s-]+$/i;
+        if (!nameRegex.test(value)) {
+          return `${fieldLabel} может содержать только буквы`;
+        }
+
+        return null;
+      }
+
+      // Валидация email
+      function validateEmail(value) {
+        if (value === "") {
+          return "Email не может быть пустым";
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(value)) {
+          return "Введите корректный адрес электронной почты";
+        }
+
+        // Проверка уникальности
+        const isDuplicate = existingUsers.some(
+          (user) =>
+            user.email.toLowerCase() === value.toLowerCase() &&
+            user.email !== originalEmail
+        );
+
+        if (isDuplicate) {
+          return "Этот email уже зарегистрирован";
+        }
+
+        return null;
+      }
+
+      // Валидация телефона
+      function validatePhone(value) {
+        if (value === "") {
+          return "Телефон не может быть пустым";
+        }
+
+        // Проверка формата: +375 (XX) XXX-XX-XX
+        const phoneRegex = /^\+375\s\(\d{2}\)\s\d{3}-\d{2}-\d{2}$/;
+        if (!phoneRegex.test(value)) {
+          return "Введите телефон в формате: +375 (XX) XXX-XX-XX";
+        }
+
+        return null;
+      }
+
+      // Валидация роли
+      function validateRole(value) {
+        if (value === "") {
+          return "Выберите роль пользователя";
+        }
+
+        return null;
+      }
+
+      // Форматирование номера телефона
+      function formatPhoneNumber(event) {
+        let value = event.target.value.replace(/\D/g, "");
+
+        if (value.startsWith("375")) {
+          value = value.substring(3);
+        }
+
+        let formatted = "";
+
+        if (value.length >= 0) {
+          formatted = "+375";
+        }
+        if (value.length >= 2) {
+          formatted += ` (${value.substring(0, 2)}`;
+        }
+        if (value.length >= 5) {
+          formatted += `) ${value.substring(2, 5)}`;
+        }
+        if (value.length >= 7) {
+          formatted += `-${value.substring(5, 7)}`;
+        }
+        if (value.length >= 9) {
+          formatted += `-${value.substring(7, 9)}`;
+        }
+
+        event.target.value = formatted;
+      }
+
+      // Показать ошибку поля
+      function showFieldError(fieldName, message) {
+        const field = document.getElementById(fieldName);
+        const errorElement = document.getElementById(`${fieldName}Error`);
+
+        field.classList.add("error");
+        field.classList.remove("success");
+        errorElement.textContent = message;
+        errorElement.classList.add("show");
+      }
+
+      // Очистить ошибку поля
+      function clearFieldError(fieldName) {
+        const field = document.getElementById(fieldName);
+        const errorElement = document.getElementById(`${fieldName}Error`);
+
+        field.classList.remove("error");
+        if (field.value.trim() !== "") {
+          field.classList.add("success");
+        }
+        errorElement.classList.remove("show");
+        errorElement.textContent = "";
+      }
+
+      // Показать уведомление
+      function showNotification(message, type = "info") {
+        const notification = document.getElementById("notification");
+        notification.textContent = message;
+        notification.className = `notification show ${type}`;
+
+        if (type !== "error") {
+          setTimeout(() => {
+            notification.classList.remove("show");
+          }, 4000);
+        }
+      }
+
+      // Валидация всей формы
+      function validateForm() {
+        const fields = [
+          "lastName",
+          "firstName",
+          "patronymic",
+          "email",
+          "phone",
+          "role",
+        ];
+        let isValid = true;
+
+        for (const fieldName of fields) {
+          if (!validateField(fieldName)) {
+            isValid = false;
+          }
+        }
+
+        return isValid;
+      }
+
+      // Обработка отправки формы
+      async function handleFormSubmit(event) {
+        event.preventDefault();
+
+        if (!validateForm()) {
+          showNotification("Пожалуйста, исправьте ошибки в форме", "error");
+          return;
+        }
+
+        // Отключение кнопки
+        const submitBtn = document.getElementById("submitBtn");
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span class="loader"></span>${
+          isEditMode ? "Сохраняем..." : "Создаём..."
+        }`;
+
+        try {
+          // Имитация сетевой задержки
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+
+          // Получение данных формы
+          const formData = {
+            firstName: document.getElementById("firstName").value.trim(),
+            lastName: document.getElementById("lastName").value.trim(),
+            patronymic: document.getElementById("patronymic").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            role: document.getElementById("role").value,
+          };
+
+          // Успешное сохранение
+          if (isEditMode) {
+            showNotification("Пользователь успешно обновлен!", "success");
+            console.log("Обновляем пользователя:", {
+              id: currentUserId,
+              ...formData,
+            });
+          } else {
+            showNotification("Новый пользователь успешно создан!", "success");
+            console.log("Создаём пользователя:", formData);
+          }
+
+          // Анимация успеха
+          document.querySelector(".container").classList.add("form-success");
+
+          // Перенаправление
+          setTimeout(() => {
+            // window.location.href = '/users';
+            alert("Вы будете перенаправлены на страницу пользователей");
+          }, 1500);
+        } catch (error) {
+          showNotification("Ошибка при сохранении. Попробуйте позже.", "error");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }
+      }
+
+      // Обработка отмены
+      function handleCancel() {
+        const hasChanges = checkFormChanges();
+
+        if (hasChanges) {
+          openConfirmModal();
+        } else {
+          cancelAndRedirect();
+        }
+      }
+
+      // Проверка изменений в форме
+      function checkFormChanges() {
+        const form = document.getElementById("userForm");
+        const formData = new FormData(form);
+
+        if (isEditMode) {
+          const user = existingUsers.find((u) => u.id == currentUserId);
+          if (!user) return false;
+
+          return (
+            formData.get("firstName") !== user.firstName ||
+            formData.get("lastName") !== user.lastName ||
+            formData.get("patronymic") !== user.patronymic ||
+            formData.get("email") !== user.email ||
+            formData.get("phone") !== user.phone ||
+            formData.get("role") !== user.role
+          );
+        } else {
+          return Array.from(formData.values()).some((v) => v !== "");
+        }
+      }
+
+      // Открыть модальное окно подтверждения
+      function openConfirmModal() {
+        document.getElementById("confirmModal").classList.add("show");
+      }
+
+      // Закрыть модальное окно подтверждения
+      function closeConfirmModal() {
+        document.getElementById("confirmModal").classList.remove("show");
+      }
+
+      // Подтвердить отмену
+      function confirmCancel() {
+        closeConfirmModal();
+        cancelAndRedirect();
+      }
+
+      // Отмена и перенаправление
+      function cancelAndRedirect() {
+        showNotification("Отмена операции...", "info");
+        setTimeout(() => {
+          // window.location.href = '/users';
+          alert("Вы будете перенаправлены на страницу пользователей");
+        }, 500);
+      }
+
+      // Закрытие модального окна при клике вне его
+      window.addEventListener("click", function (event) {
+        const modal = document.getElementById("confirmModal");
+        if (event.target === modal) {
+          closeConfirmModal();
+        }
+      });
+
+      // Предотвращение потери данных при закрытии вкладки
+      window.addEventListener("beforeunload", function (event) {
+        if (checkFormChanges()) {
+          event.preventDefault();
+          event.returnValue = "";
+        }
+      });
+    </script>
+  </body>
+</html>
